@@ -1,0 +1,11 @@
+com\stedimassi\workspace\user\AppUser.class
+com\stedimassi\workspace\auth\AuthController.class
+com\stedimassi\workspace\auth\AuthExceptionHandler.class
+com\stedimassi\workspace\user\BootstrapUserInitializer.class
+com\stedimassi\workspace\security\SecurityConfiguration.class
+com\stedimassi\workspace\auth\AuthController$UserIdentity.class
+com\stedimassi\workspace\auth\AuthController$SignInResponse.class
+com\stedimassi\workspace\auth\AuthExceptionHandler$ErrorResponse.class
+com\stedimassi\workspace\user\AppUserRepository.class
+com\stedimassi\workspace\auth\AuthController$SignInRequest.class
+com\stedimassi\workspace\WorkspaceApiApplication.class

@@ -1,0 +1,83 @@
+<main class="login-page">
+  <section class="login-card" aria-labelledby="login-title">
+    <div class="logo-frame">
+      <img
+        class="company-logo"
+        src="/pictures/logo1.png"
+        alt="STE Dimassi — Constructions Métalliques"
+      />
+    </div>
+
+    <div class="welcome">
+      <p class="eyebrow"><span></span> ESPACE PROFESSIONNEL <span></span></p>
+      <h1 id="login-title">Connexion</h1>
+      <p class="welcome-copy">Connectez-vous pour accéder à votre espace de travail.</p>
+    </div>
+
+    <form class="login-form" (ngSubmit)="signIn()" #loginForm="ngForm">
+      <div class="form-field">
+        <label for="email">Adresse e-mail</label>
+        <div class="input-wrap">
+          <svg class="field-icon" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+            <rect x="3.75" y="5.75" width="16.5" height="12.5" rx="2.25"></rect>
+            <path d="m5 7 7 5.5L19 7"></path>
+          </svg>
+          <input
+            id="email"
+            name="email"
+            type="email"
+            autocomplete="username"
+            placeholder="nom@entreprise.com"
+            [(ngModel)]="email"
+            [disabled]="loading"
+            required
+            email
+          />
+        </div>
+      </div>
+
+      <div class="form-field">
+        <label for="password">Mot de passe</label>
+        <div class="input-wrap">
+          <svg class="field-icon lock-icon" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+            <rect x="4.75" y="10" width="14.5" height="10" rx="2"></rect>
+            <path d="M8 10V7.5a4 4 0 0 1 8 0V10m-4 4v2"></path>
+          </svg>
+          <input
+            id="password"
+            name="password"
+            type="password"
+            autocomplete="current-password"
+            placeholder="Votre mot de passe"
+            [(ngModel)]="password"
+            [disabled]="loading"
+            required
+          />
+        </div>
+      </div>
+
+      @if (errorMessage) {
+        <p class="form-error" role="alert">{{ errorMessage }}</p>
+      }
+
+      <button class="login-button" type="submit" [disabled]="loading || loginForm.invalid">
+        <span>{{ loading ? 'Connexion…' : 'Se connecter' }}</span>
+        <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
+          <path d="M5 12h14m-6-6 6 6-6 6"></path>
+        </svg>
+      </button>
+    </form>
+
+    <p class="access-note">
+      <svg class="security-icon" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+        <path d="M12 3.5 19 6v5.3c0 4.3-2.9 7.6-7 9.2-4.1-1.6-7-4.9-7-9.2V6l7-2.5Z"></path>
+        <path d="m9 12 2 2 4-4"></path>
+      </svg>
+      Accès réservé aux membres de l’entreprise
+    </p>
+  </section>
+
+  <footer class="page-footer">
+    STE Dimassi <span aria-hidden="true">·</span> Construire en Métal, Bâtir l’Avenir
+  </footer>
+</main>

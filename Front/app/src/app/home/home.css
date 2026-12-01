@@ -1,0 +1,70 @@
+.home-page {
+  min-height: 100vh;
+  padding: 28px clamp(20px, 6vw, 88px);
+  color: #20334b;
+  background:
+    radial-gradient(ellipse at 50% -10%, rgb(184 199 214 / 42%), transparent 48%),
+    linear-gradient(145deg, #f8f9fb 5%, #eef1f5 100%);
+}
+
+.home-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 20px;
+}
+
+.home-header img {
+  width: min(185px, 45vw);
+  height: 110px;
+  object-fit: contain;
+}
+
+.sign-out-button {
+  padding: 10px 15px;
+  border: 1px solid #dfe4ea;
+  border-radius: 7px;
+  color: #20334b;
+  background: #fff;
+  font: inherit;
+  font-size: 12px;
+  cursor: pointer;
+}
+
+.sign-out-button:hover {
+  border-color: #9aaabe;
+  background: #f9fafc;
+}
+
+.welcome-card {
+  width: min(100%, 700px);
+  margin: clamp(50px, 12vh, 120px) auto 0;
+  padding: clamp(28px, 6vw, 54px);
+  border: 1px solid #e6e9ed;
+  border-radius: 14px;
+  background: #fff;
+  box-shadow: 0 26px 70px rgb(20 37 58 / 8%);
+}
+
+.eyebrow {
+  margin: 0 0 14px;
+  color: #8a7952;
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.18em;
+}
+
+h1 {
+  margin: 0 0 12px;
+  color: #142b48;
+  font-family: Georgia, 'Times New Roman', serif;
+  font-size: clamp(28px, 5vw, 42px);
+  font-weight: 400;
+}
+
+.welcome-card > p:last-child {
+  margin: 0;
+  color: #7b8795;
+  font-size: 14px;
+  line-height: 1.6;
+}

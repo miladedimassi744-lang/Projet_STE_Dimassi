@@ -1,0 +1,12 @@
+<main class="home-page">
+  <header class="home-header">
+    <img src="/pictures/logo1.png" alt="STE Dimassi — Constructions Métalliques" />
+    <button class="sign-out-button" type="button" (click)="signOut()">Se déconnecter</button>
+  </header>
+
+  <section class="welcome-card" aria-labelledby="home-title">
+    <p class="eyebrow">ESPACE PROFESSIONNEL</p>
+    <h1 id="home-title">Bienvenue, {{ auth.user()?.displayName }}.</h1>
+    <p>Vous êtes connecté à l’espace de travail STE Dimassi.</p>
+  </section>
+</main>
