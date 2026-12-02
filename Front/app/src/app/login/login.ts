@@ -1,12 +1,11 @@
 import { HttpErrorResponse } from '@angular/common/http';
-import { Component, inject } from '@angular/core';
+import { Component, inject, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { AuthService } from '../auth.service';
 
 @Component({
   imports: [FormsModule],
   selector: 'app-login',
-  styleUrl: './login.css',
   templateUrl: './login.html',
 })
 export class Login {
@@ -14,23 +13,23 @@ export class Login {
 
   email = '';
   password = '';
-  loading = false;
-  errorMessage = '';
+  readonly loading = signal(false);
+  readonly errorMessage = signal('');
 
   async signIn(): Promise<void> {
-    if (this.loading) {
+    if (this.loading()) {
       return;
     }
 
-    this.loading = true;
-    this.errorMessage = '';
+    this.loading.set(true);
+    this.errorMessage.set('');
 
     try {
       await this.auth.signIn(this.email.trim(), this.password);
     } catch (error: unknown) {
-      this.errorMessage = this.getErrorMessage(error);
+      this.errorMessage.set(this.getErrorMessage(error));
     } finally {
-      this.loading = false;
+      this.loading.set(false);
     }
   }
 

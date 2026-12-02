@@ -21,4 +21,44 @@ describe('Home', () => {
   it('should create', () => {
     expect(component).toBeTruthy();
   });
+
+  it('should list the three services and provide clear home navigation', () => {
+    const element = fixture.nativeElement as HTMLElement;
+    const homeLink = element.querySelector('.nav-link') as HTMLAnchorElement;
+
+    expect(homeLink.getAttribute('href')).toBe('/home#overview');
+    expect(element.querySelector('.sidebar-brand img')?.getAttribute('src')).toBe(
+      '/pictures/logo1-transparent.png',
+    );
+    const services = element.querySelectorAll('.service-link');
+    expect(services).toHaveLength(3);
+    expect(element.querySelector('.service-list')?.textContent).toContain('HRMS Management');
+    expect(element.querySelector('.service-list')?.textContent).toContain('ISUZU');
+    expect(element.querySelector('.service-list')?.textContent).toContain('Tracking System');
+  });
+
+  it('should route each service to its own page', () => {
+    const element = fixture.nativeElement as HTMLElement;
+    const serviceLinks = element.querySelectorAll('.service-link');
+
+    expect(serviceLinks[0].getAttribute('href')).toBe('/home/hrms');
+    expect(serviceLinks[1].getAttribute('href')).toBe('/home/isuzu');
+    expect(serviceLinks[2].getAttribute('href')).toBe('/home/tracking-system');
+    expect(element.querySelector('.service-copy[routerLink]')).toBeNull();
+  });
+
+  it('should open and close the mobile navigation menu', () => {
+    const element = fixture.nativeElement as HTMLElement;
+    const toggle = element.querySelector('.menu-toggle') as HTMLButtonElement;
+
+    toggle.click();
+    fixture.detectChanges();
+    expect(toggle.getAttribute('aria-expanded')).toBe('true');
+    expect(element.querySelector('.sidebar')?.classList.contains('sidebar-open')).toBe(true);
+
+    element.querySelector('.sidebar-backdrop')?.dispatchEvent(new Event('click'));
+    fixture.detectChanges();
+    expect(toggle.getAttribute('aria-expanded')).toBe('false');
+    expect(element.querySelector('.sidebar')?.classList.contains('sidebar-open')).toBe(false);
+  });
 });

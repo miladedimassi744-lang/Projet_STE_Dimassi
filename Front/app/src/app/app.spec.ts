@@ -28,7 +28,7 @@ describe('App', () => {
     const compiled = fixture.nativeElement as HTMLElement;
     expect(compiled.querySelector('h1')?.textContent).toContain('Connexion');
     expect(compiled.querySelector('.company-logo')?.getAttribute('src')).toBe(
-      '/pictures/logo1.png',
+      '/pictures/logo1-transparent.png',
     );
     expect(compiled.querySelector('input[type="email"]')).toBeTruthy();
     expect(compiled.querySelector('input[type="password"]')).toBeTruthy();

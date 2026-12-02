@@ -38,7 +38,15 @@ describe('Login', () => {
   it('should render the company sign-in form and logo', () => {
     const element = fixture.nativeElement as HTMLElement;
 
-    expect(element.querySelector('.company-logo')?.getAttribute('src')).toBe('/pictures/logo1.png');
+    expect(element.querySelector('.company-logo')?.getAttribute('src')).toBe(
+      '/pictures/logo1-transparent.png',
+    );
+    expect(element.querySelector('.logo-glint')?.getAttribute('aria-hidden')).toBe('true');
+    expect(element.querySelector('.logo-color-overlay')).toBeFalsy();
+    expect(element.querySelector('.logo-shadow')?.getAttribute('aria-hidden')).toBe('true');
+    expect(element.querySelector('.login-panel form')).toBeTruthy();
+    expect(element.querySelector('.brand-panel form')).toBeFalsy();
+    expect(element.querySelector('.brand-panel')?.children).toHaveLength(1);
     expect(element.querySelector('input[type="email"]')).toBeTruthy();
     expect(element.querySelector('input[type="password"]')).toBeTruthy();
     expect(element.querySelector('button')?.textContent).toContain('Se connecter');
@@ -55,10 +63,7 @@ describe('Login', () => {
       email: 'worker@example.com',
       password: 'correct-password',
     });
-    request.flush({
-      token: 'signed-token',
-      user: { id: 1, displayName: 'Alex Dimassi', email: 'worker@example.com' },
-    });
+    request.flush({ id: 1, displayName: 'Alex Dimassi', email: 'worker@example.com' });
     await signIn;
 
     expect(TestBed.inject(Router).url).toBe('/home');
@@ -77,8 +82,14 @@ describe('Login', () => {
         { status: 401, statusText: 'Unauthorized' },
       );
     await signIn;
+    fixture.detectChanges();
 
-    expect(component.errorMessage).toContain('incorrect');
+    expect(component.loading()).toBe(false);
+    expect(component.errorMessage()).toContain('incorrect');
+    expect(fixture.nativeElement.querySelector('[role="alert"]')?.textContent).toContain(
+      'incorrect',
+    );
+    expect(fixture.nativeElement.querySelector('button')?.textContent).not.toContain('Connexion…');
     expect(TestBed.inject(Router).url).toBe('/');
   });
 });

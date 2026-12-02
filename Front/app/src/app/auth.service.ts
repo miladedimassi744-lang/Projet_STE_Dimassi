@@ -9,37 +9,25 @@ export interface UserIdentity {
   email: string;
 }
 
-interface LoginResponse {
-  token: string;
-  user: UserIdentity;
-}
-
-export const API_BASE_URL = 'http://localhost:8080/api';
+export const API_BASE_URL = 'http://localhost:8081/api';
 
 @Injectable({ providedIn: 'root' })
 export class AuthService {
   private readonly http = inject(HttpClient);
   private readonly router = inject(Router);
-  private readonly accessToken = signal<string | null>(null);
   readonly user = signal<UserIdentity | null>(null);
 
   async signIn(email: string, password: string): Promise<void> {
-    const response = await firstValueFrom(
-      this.http.post<LoginResponse>(`${API_BASE_URL}/auth/login`, { email, password }),
+    const user = await firstValueFrom(
+      this.http.post<UserIdentity>(`${API_BASE_URL}/auth/login`, { email, password }),
     );
 
-    this.accessToken.set(response.token);
-    this.user.set(response.user);
+    this.user.set(user);
     await this.router.navigateByUrl('/home');
   }
 
   signOut(): void {
-    this.accessToken.set(null);
     this.user.set(null);
     void this.router.navigateByUrl('/login');
-  }
-
-  token(): string | null {
-    return this.accessToken();
   }
 }
