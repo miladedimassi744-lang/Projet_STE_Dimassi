@@ -2,12 +2,16 @@ package com.stedimassi.workspace.auth;
 
 import java.util.Locale;
 
+import com.stedimassi.workspace.security.SessionAuthentication;
 import com.stedimassi.workspace.user.AppUser;
 import com.stedimassi.workspace.user.AppUserRepository;
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.Email;
 import jakarta.validation.constraints.NotBlank;
+import jakarta.servlet.http.HttpServletRequest;
+import jakarta.servlet.http.HttpSession;
 import org.springframework.http.HttpStatus;
+import org.springframework.http.ResponseEntity;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.web.bind.MethodArgumentNotValidException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
@@ -17,7 +21,6 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
 import org.springframework.web.server.ResponseStatusException;
-import org.springframework.http.ResponseEntity;
 
 @RestController
 @RequestMapping("/api/auth")
@@ -31,7 +34,10 @@ public class AuthController {
     }
 
     @PostMapping("/login")
-    public UserIdentity signIn(@Valid @RequestBody SignInRequest request) {
+    public UserIdentity signIn(
+            @Valid @RequestBody SignInRequest request,
+            HttpServletRequest servletRequest
+    ) {
         String email = request.email().trim().toLowerCase(Locale.ROOT);
         AppUser user = users.findByEmailIgnoreCase(email)
                 .filter(account -> passwordEncoder.matches(request.password(), account.getPasswordHash()))
@@ -40,7 +46,22 @@ public class AuthController {
                         "Invalid email or password."
                 ));
 
+        HttpSession existingSession = servletRequest.getSession(false);
+        if (existingSession != null) {
+            existingSession.invalidate();
+        }
+        servletRequest.getSession(true).setAttribute(SessionAuthentication.USER_ID_ATTRIBUTE, user.getId());
+
         return new UserIdentity(user.getId(), user.getDisplayName(), user.getEmail());
+    }
+
+    @PostMapping("/logout")
+    public ResponseEntity<Void> signOut(HttpServletRequest servletRequest) {
+        HttpSession session = servletRequest.getSession(false);
+        if (session != null) {
+            session.invalidate();
+        }
+        return ResponseEntity.noContent().build();
     }
 
     public record SignInRequest(@NotBlank @Email String email, @NotBlank String password) {

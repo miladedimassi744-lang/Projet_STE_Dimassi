@@ -10,8 +10,11 @@ import java.util.Optional;
 
 import com.stedimassi.workspace.auth.AuthController.SignInRequest;
 import com.stedimassi.workspace.auth.AuthController.UserIdentity;
+import com.stedimassi.workspace.security.SessionAuthentication;
 import com.stedimassi.workspace.user.AppUser;
 import com.stedimassi.workspace.user.AppUserRepository;
+import jakarta.servlet.http.HttpServletRequest;
+import jakarta.servlet.http.HttpSession;
 import org.junit.jupiter.api.Test;
 import org.springframework.http.HttpStatus;
 import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
@@ -32,12 +35,21 @@ class AuthControllerTest {
         when(user.getDisplayName()).thenReturn("Sami");
         when(user.getEmail()).thenReturn("sami@example.com");
 
-        UserIdentity identity = controller.signIn(new SignInRequest("SAMI@example.com", "sami123"));
+        HttpServletRequest request = mock(HttpServletRequest.class);
+        HttpSession session = mock(HttpSession.class);
+        when(request.getSession(false)).thenReturn(null);
+        when(request.getSession(true)).thenReturn(session);
+
+        UserIdentity identity = controller.signIn(
+                new SignInRequest("SAMI@example.com", "sami123"),
+                request
+        );
 
         assertEquals(1L, identity.id());
         assertEquals("Sami", identity.displayName());
         assertEquals("sami@example.com", identity.email());
         verify(users).findByEmailIgnoreCase("sami@example.com");
+        verify(session).setAttribute(SessionAuthentication.USER_ID_ATTRIBUTE, 1L);
     }
 
     @Test
@@ -46,7 +58,7 @@ class AuthControllerTest {
         when(users.findByEmailIgnoreCase(email)).thenReturn(Optional.empty());
         ResponseStatusException missingUser = assertThrows(
                 ResponseStatusException.class,
-                () -> controller.signIn(new SignInRequest(email, "sami123"))
+                () -> controller.signIn(new SignInRequest(email, "sami123"), mock(HttpServletRequest.class))
         );
         assertEquals(HttpStatus.UNAUTHORIZED, missingUser.getStatusCode());
 
@@ -55,8 +67,19 @@ class AuthControllerTest {
         when(user.getPasswordHash()).thenReturn(passwordEncoder.encode("different-password"));
         ResponseStatusException wrongPassword = assertThrows(
                 ResponseStatusException.class,
-                () -> controller.signIn(new SignInRequest(email, "sami123"))
+                () -> controller.signIn(new SignInRequest(email, "sami123"), mock(HttpServletRequest.class))
         );
         assertEquals(HttpStatus.UNAUTHORIZED, wrongPassword.getStatusCode());
+    }
+
+    @Test
+    void logoutInvalidatesTheServerSession() {
+        HttpServletRequest request = mock(HttpServletRequest.class);
+        HttpSession session = mock(HttpSession.class);
+        when(request.getSession(false)).thenReturn(session);
+
+        controller.signOut(request);
+
+        verify(session).invalidate();
     }
 }
